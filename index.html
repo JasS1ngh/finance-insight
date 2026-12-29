@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self';">
+  <meta name="color-scheme" content="light dark">
+  <title>Finance Insight</title>
+  <meta name="description" content="See where your money is leaking and which expenses are frivolous. Your statements are read on your device and never leave it.">
+  <link rel="canonical" href="https://jass1ngh.github.io/finance-insight/">
+  <meta property="og:type" content="website"><meta property="og:title" content="Finance Insight by FinancebyJas.com">
+  <meta property="og:description" content="See where your money is leaking and which expenses are frivolous. Your statements are read on your device and never leave it."><meta property="og:url" content="https://jass1ngh.github.io/finance-insight/">
+  <meta property="og:image" content="https://jass1ngh.github.io/finance-insight/icons/share.png"><meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch.png">
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1a1815" media="(prefers-color-scheme: dark)">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="drag-strip" aria-hidden="true"></div>
+    <header class="header">
+      <div class="header-content">
+        <div class="brand">
+          <a href="#" class="logo" aria-label="Finance Insight, home page">
+          <span class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M14.5 35.5V15.8c0-1.6 1.3-2.9 2.9-2.9H27.5" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+              <path d="M14.5 24.2h8.6" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+              <path d="M33.4 22.4v13.1" stroke="#a78bfa" stroke-width="4.6" stroke-linecap="round"/>
+              <circle cx="33.4" cy="14.6" r="2.9" fill="#a78bfa"/>
+            </svg>
+          </span>
+          <span class="logo-text">Finance Insight</span>
+        </a>
+          <a class="by" href="https://financebyjas.com" target="_blank" rel="noopener">by FinancebyJas.com</a>
+        </div>
+        <div class="controls" id="periodControls">
+          <div class="seg" role="group" aria-label="Period length">
+            <button class="period-btn active" data-period="month" aria-pressed="true">Month</button>
+            <button class="period-btn" data-period="quarter" aria-pressed="false">Quarter</button>
+            <button class="period-btn" data-period="year" aria-pressed="false">Year</button>
+          </div>
+          <div class="period-nav" role="group" aria-label="Choose a period">
+            <button class="icon-btn" id="periodPrev" aria-label="Earlier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <select id="periodSelect" aria-label="Jump to a period"></select>
+            <button class="icon-btn" id="periodNext" aria-label="Later"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn solid" id="uploadBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add statements</span></button>
+          <button type="button" class="icon-btn" id="themeToggle" aria-label="Switch between light and dark">
+            <svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+          </button>
+          <input type="file" id="fileInput" hidden accept=".csv,.pdf" multiple aria-label="Bank and card statements">
+          <input type="file" id="restoreInput" hidden accept=".json" aria-label="Backup file">
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="welcome" id="welcome" hidden>
+        <h1>Welcome to Finance&nbsp;Insight</h1>
+        <p class="powered">Powered by <a href="https://financebyjas.com" target="_blank" rel="noopener">FinancebyJas.com</a></p>
+        <p class="pitch">See where your money is leaking and which expenses are frivolous, so you can start controlling your money.</p>
+        <button type="button" class="btn solid" id="homeBack" hidden>See my numbers</button>
+        <button type="button" class="drop" id="dropZone">
+          <span class="drop-sheets" aria-hidden="true"><i></i><i></i><i></i></span>
+          <b>Drop your statements here</b>
+          <span>or click to choose them. PDF or CSV.</span>
+        </button>
+        <p class="fine">Your statements are read on this device and never leave it.</p>
+        <button type="button" class="btn" id="installBtn" hidden>Download the app</button>
+        <p class="fine" id="installHow" role="status" hidden></p>
+        <figure class="quote"><blockquote>&ldquo;Lost time is never found again.&rdquo;</blockquote><figcaption>Benjamin Franklin</figcaption></figure>
+        <p class="disclaimer"><b>This is not financial advice.</b> It is only a visual preview of your own bank statements.</p>
+      </section>
+
+      <div id="dashboard" hidden>
+        <section class="hero" aria-live="polite">
+          <p class="eyebrow" id="pageTitle"></p>
+          <h1 id="headline"></h1>
+          <p class="hero-sub" id="pageSub"></p>
+        </section>
+        <div class="notice" id="notice" hidden></div>
+
+        <section class="card flow" aria-label="Money in and out">
+          <div class="flow-sum">
+            <div class="label" id="netLabel">Net</div>
+            <div class="net" id="netValue"></div>
+          <small class="net-typ" id="typNet"></small>
+            <dl>
+              <div><dt><i class="key in"></i>In</dt><dd id="netIn"></dd><small id="typIn"></small></div>
+              <div><dt><i class="key out"></i>Out</dt><dd id="netOut"></dd><small id="typOut"></small></div>
+            </dl>
+          </div>
+          <div class="flow-chart">
+            <div class="legend" aria-hidden="true"><span><i class="key in"></i>In</span><span><i class="key out"></i>Out</span><span><i class="key net"></i>Net</span><span id="gapKey" hidden><i class="key gap"></i>Statements missing</span></div>
+            <div class="strip-wrap"><div id="strip"></div><div class="tip" id="stripTip" role="status"></div></div>
+          </div>
+        </section>
+
+        <div class="analyse">
+          <button type="button" class="btn solid" id="flowBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></svg><span>Cash flow analysis</span></button>
+          <p>Monthly expenses, annual income, the tax on it, and what is left</p>
+        </div>
+
+        <div class="grid">
+          <section class="card span-7" aria-labelledby="chartTitle">
+            <header class="card-head"><h2 id="chartTitle">Where it went</h2><span class="head-note" id="whereNote"></span></header>
+            <div class="where"><div class="ring" id="ring"></div><div class="groups" id="groupList"></div></div>
+            <div class="big" id="biggest"></div>
+          </section>
+          <div class="stack span-5">
+          <section class="card" aria-labelledby="standTitle">
+            <header class="card-head"><h2 id="standTitle">What stands out</h2></header>
+            <ol class="stands" id="standsList"></ol>
+          </section>
+          <section class="card" aria-labelledby="inTitle">
+            <header class="card-head"><h2 id="inTitle">Where it came from</h2><span class="head-note" id="inNote"></span></header>
+            <div id="inList"></div>
+          </section>
+          </div>
+          <section class="card span-12 rules-section" aria-labelledby="rulesTitle">
+            <header class="card-head"><h2 id="rulesTitle">Money rules</h2><button type="button" class="btn solid" id="calcBtn">Calculate mine</button></header>
+            <ul class="rule-book" id="ruleBook"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer" id="footer">
+      <div class="footer-content">
+        <div class="sign"><span class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M14.5 35.5V15.8c0-1.6 1.3-2.9 2.9-2.9H27.5" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+              <path d="M14.5 24.2h8.6" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+              <path d="M33.4 22.4v13.1" stroke="#a78bfa" stroke-width="4.6" stroke-linecap="round"/>
+              <circle cx="33.4" cy="14.6" r="2.9" fill="#a78bfa"/>
+            </svg>
+          </span><span>&copy; <span id="year">2026</span> Jaskanwar Singh<br><a href="https://financebyjas.com" target="_blank" rel="noopener">FinancebyJas.com</a></span></div>
+        <div class="footer-side"><span>Private. Everything stays on this device.</span>
+          <span class="footer-links"><button class="link" id="backupBtn">Back up</button><button class="link" data-restore>Restore</button><button class="link" id="eraseBtn">Erase everything</button></span></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Cash flow analysis: the workbook. First, so every other dialog can sit on top of it -->
+  <div class="modal-overlay deep" id="sheetModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="modal book">
+      <header class="book-head"><h2 id="sheetTitle">Cash flow analysis</h2>
+        <button class="icon-btn modal-close" id="sheetClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></header>
+      <div class="book-body" id="sheetBody">
+        <div id="sheetPane" role="tabpanel"></div>
+        <div id="txPane" role="tabpanel" aria-labelledby="tab-tx" hidden>
+          <section class="transactions-section" aria-label="Transactions">
+            <header class="card-head"><span class="head-note" id="txnNote"></span>
+              <div class="tx-tools">
+                <select id="txScope" aria-label="Which months"></select>
+                <select id="categoryFilter" aria-label="Filter by category"></select>
+                <span class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input type="search" id="searchInput" placeholder="Search" aria-label="Search transactions"></span>
+              </div></header>
+            <table class="tx" aria-label="Transactions"><colgroup><col class="c-who"><col class="c-cat"><col class="c-acc"><col class="c-amt"></colgroup><tbody id="transactionsBody"></tbody></table>
+            <p class="none" id="emptyTransactions" hidden></p>
+            <button class="btn more" id="moreTxns" hidden></button>
+          </section>
+          <section class="tx-review" id="reviewCard" aria-labelledby="uncertaintyTitle">
+            <header class="card-head"><h3 id="uncertaintyTitle">Needs your eye</h3><span class="head-note" id="uncertaintyCount"></span></header>
+            <div class="uncertainty-list" id="uncertaintyList"></div>
+          </section>
+        </div>
+      </div>
+      <footer class="book-foot"><div class="tabs" role="tablist" aria-label="Sheets" id="sheetTabs"></div><span id="sheetStatus"></span></footer>
+    </div>
+  </div>
+
+  <!-- Money rules, on your own numbers -->
+  <div class="modal-overlay deep" id="calcModal" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+    <div class="modal calc">
+      <header class="modal-header"><h2 class="modal-title" id="calcTitle">Money rules, on your numbers</h2>
+        <button class="icon-btn modal-close" id="calcClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></header>
+      <div class="calc-body">
+        <form class="calc-form" autocomplete="off">
+          <h3>A normal month</h3><p id="calcFrom"></p>
+          <div class="calc-grid" id="calcMonthly"></div>
+          <button type="button" class="link" id="calcReset" hidden>Go back to my statements</button>
+          <h3>What you have</h3>
+          <div class="calc-grid" id="calcHave"></div>
+          <h3>Investments <button type="button" class="link" id="add_investments">Add another</button></h3>
+          <div class="prof-rows inv" id="investmentsRows"></div>
+          <h3>Debts <button type="button" class="link" id="add_debts">Add another</button></h3>
+          <p>Cards in your statements are already counted.</p>
+          <div class="prof-rows debt" id="debtsRows"></div>
+        </form>
+        <div class="calc-out" aria-live="polite">
+          <div class="rules-verdict" id="rulesVerdict"></div>
+          <div id="rulesList"></div>
+        </div>
+      </div>
+      <div class="modal-actions"><span>Saved on this device as you type</span><button type="button" class="btn small solid" id="calcDone">Done</button></div>
+    </div>
+  </div>
+
+  <!-- Categorise -->
+  <div class="modal-overlay" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Change category</h3>
+        <button class="icon-btn modal-close" id="modalClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field"><label for="modalDescription">Description</label><input type="text" id="modalDescription" readonly></div>
+        <div class="modal-field"><label for="modalAmount">Amount</label><input type="text" id="modalAmount" readonly></div>
+        <div class="modal-field"><label for="modalDate">Date</label><input type="text" id="modalDate" readonly></div>
+        <div class="modal-field">
+          <label for="modalCategory">Category</label>
+          <select id="modalCategory" aria-required="true"></select>
+        </div>
+        <label class="check" id="modalAllRow"><input type="checkbox" id="modalAll"><span id="modalAllText"></span></label>
+        <div class="modal-actions">
+          <button class="btn small" id="modalCancel">Cancel</button>
+          <button class="btn small solid" id="modalSave">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Erase: the one thing here that cannot be undone -->
+  <div class="modal-overlay" id="eraseModal" role="dialog" aria-modal="true" aria-labelledby="eraseTitle">
+    <div class="modal narrow">
+      <div class="modal-header"><h3 class="modal-title" id="eraseTitle">Erase everything?</h3></div>
+      <div class="modal-body">
+        <p class="modal-hint">This removes every transaction, category and number you typed from this device. It cannot be undone. Your PDF files are not touched.</p>
+        <div class="modal-actions"><button class="btn small" id="eraseCancel">Keep it</button><button class="btn small danger" id="eraseConfirm">Erase</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import progress -->
+  <div class="modal-overlay" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="importTitle">Reading your statements</h3>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint" id="importSummary" aria-live="polite"></p>
+        <div class="progress-bar"><div class="progress-fill" id="importProgress"></div></div>
+        <div class="import-status" id="importStatus"></div>
+        <div class="modal-actions">
+          <button class="btn small solid" id="importDone" hidden>See the picture</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drop-veil" id="dropVeil" aria-hidden="true"><b>Drop to add them</b></div>
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="vendor/papaparse.min.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="install.js"></script>
+</body>
+</html>
